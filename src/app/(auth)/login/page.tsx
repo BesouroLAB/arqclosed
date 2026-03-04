@@ -55,7 +55,7 @@ export default function LoginPage() {
                         </div>
                     </Link>
                     <h1 className="text-2xl font-bold tracking-tight text-black flex items-center gap-1">
-                        ArqClosed<span className="w-1.5 h-1.5 rounded-full bg-[#FF4D00] mt-1" />
+                        ArqClose<span className="w-1.5 h-1.5 rounded-full bg-[#FF4D00] mt-1" />
                     </h1>
                     <p className="text-sm text-black/40 font-medium mt-2">A arquitetura do fechamento.</p>
                 </motion.div>
@@ -143,7 +143,7 @@ export default function LoginPage() {
                         <Shield className="w-3 h-3" />
                         <span className="text-[9px] font-mono uppercase tracking-[0.2em]">Criptografia de ponta a ponta</span>
                     </div>
-                    <p className="text-[10px] text-black/40 font-medium">© 2025 ArqClosed. Bauhaus-Grid Protocol v2.5</p>
+                    <p className="text-[10px] text-black/40 font-medium">© 2025 ArqClose. Bauhaus-Grid Protocol v2.5</p>
                 </motion.div>
             </div>
         </div>

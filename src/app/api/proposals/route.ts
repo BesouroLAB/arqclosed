@@ -3,8 +3,8 @@ import { createClient } from '@supabase/supabase-js'
 
 // Simple helper to create an authenticated Supabase client from the incoming request
 function createAuthClient(request: Request) {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
-    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://gebzftenhvwzvgizdzde.supabase.co"
+    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'dummy'
 
     const authHeader = request.headers.get('authorization')
 

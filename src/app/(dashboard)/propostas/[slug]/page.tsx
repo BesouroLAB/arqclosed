@@ -49,7 +49,7 @@ const fadeUp = {
 export default function PropostaDetailPage() {
     const params = useParams()
     const router = useRouter()
-    const id = params.id as string
+    const slug = params.slug as string
 
     const [mounted, setMounted] = useState(false)
     const [isLoading, setIsLoading] = useState(true)
@@ -59,22 +59,34 @@ export default function PropostaDetailPage() {
     useEffect(() => {
         setMounted(true)
         fetchProposal()
-    }, [id])
+    }, [slug])
 
     async function fetchProposal() {
         try {
             setIsLoading(true)
-            const { data, error } = await supabase
+            // Try fetching by primary key (ID) first, then fallback to Slug
+            let query = supabase
                 .from('proposals')
                 .select(`
                     *,
                     clients ( name, phone )
                 `)
-                .eq('id', id)
-                .single()
 
-            if (error) throw error
-            setProjeto(data)
+            // Check if slug is a valid UUID
+            const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-5][0-9a-f]{3}-[089ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(slug);
+
+            const { data, error } = isUuid
+                ? await query.eq('id', slug).single()
+                : await query.eq('slug', slug).single()
+
+            if (error) {
+                // If ID query failed, try Slug query as fallback for mixed states
+                const { data: fallbackData, error: fallbackError } = await query.eq('slug', slug).single()
+                if (fallbackError) throw fallbackError
+                setProjeto(fallbackData)
+            } else {
+                setProjeto(data)
+            }
         } catch (error) {
             console.error('Error fetching proposal details:', error)
         } finally {
@@ -83,7 +95,7 @@ export default function PropostaDetailPage() {
     }
 
     const copyLink = () => {
-        const link = `${window.location.origin}/p/${id}`
+        const link = `${window.location.origin}/p/${projeto?.slug || projeto?.id}`
         navigator.clipboard.writeText(link)
         setCopied(true)
         setTimeout(() => setCopied(false), 2000)
@@ -122,7 +134,7 @@ export default function PropostaDetailPage() {
     // Formatar datas e valores
     const dateStr = new Date(projeto.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
     const valueStr = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(projeto.total_value || projeto.value || 0)
-    const publicLink = `${window.location.host}/p/${id}`
+    const publicLink = `${window.location.host}/p/${projeto.slug || projeto.id}`
 
     return (
         <div className="max-w-6xl mx-auto space-y-8 pb-20">
@@ -138,14 +150,14 @@ export default function PropostaDetailPage() {
             </motion.div>
 
             {/* === JANELA: HEADER DO PROJETO === */}
-            <FolderContainer title={`projeto.${id.split('-')[0].toLowerCase()}`} path="ARQCLOSE > PROPOSTAS > DETAIL" containerClassName="!mb-0">
+            <FolderContainer title={`projeto.${projeto.id.split('-')[0].toLowerCase()}`} path="ARQCLOSE > PROPOSTAS > DETAIL" containerClassName="!mb-0">
                 <div className="p-6 md:p-10">
                     <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
                         <div className="flex-1">
                             {/* Status badge */}
                             <div className="flex items-center gap-3 mb-4 flex-wrap">
                                 <span className="text-sm font-mono text-black/60 tracking-wider uppercase px-3 py-1.5 bg-black/[0.04] rounded-lg border border-black/[0.06]">
-                                    {id.split('-')[0]}
+                                    {projeto.id.split('-')[0]}
                                 </span>
                                 <span className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase ${status.bg} ${status.color}`}>
                                     <span className={`w-2 h-2 rounded-full ${status.dot}`} />

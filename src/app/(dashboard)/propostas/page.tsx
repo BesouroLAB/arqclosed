@@ -28,6 +28,7 @@ type Proposal = {
     created_at: string
     views_count: number
     clients: { name: string } | null
+    slug: string | null
 }
 
 const tabs = [
@@ -85,6 +86,7 @@ export default function PropostasPage() {
                     cover_image, 
                     created_at, 
                     view_count,
+                    slug,
                     content
                 `)
                 .order('created_at', { ascending: false })
@@ -98,7 +100,8 @@ export default function PropostasPage() {
                 cover_image: p.cover_image,
                 created_at: p.created_at,
                 views_count: p.view_count || 0,
-                clients: { name: p.client_name }
+                clients: { name: p.client_name },
+                slug: p.slug
             })))
         } catch (error) {
             console.error('Error fetching proposals:', error)
@@ -209,7 +212,7 @@ export default function PropostasPage() {
                             const valueStr = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(prop.value)
 
                             return (
-                                <Link key={prop.id} href={`/propostas/${prop.id}`} className="block h-full">
+                                <Link key={prop.id} href={`/propostas/${prop.slug || prop.id}`} className="block h-full">
                                     <motion.div
                                         variants={fadeUp}
                                         layout

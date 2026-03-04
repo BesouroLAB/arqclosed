@@ -6,8 +6,8 @@ export const maxDuration = 60;
 
 // Helper to authenticate request
 function createAuthClient(request: Request) {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
-    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://gebzftenhvwzvgizdzde.supabase.co"
+    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'dummy'
     const authHeader = request.headers.get('authorization')
     return createClient(supabaseUrl, supabaseServiceKey, {
         global: { headers: authHeader ? { Authorization: authHeader } : {} }

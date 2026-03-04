@@ -5,41 +5,51 @@ import ProposalViewer from "./ProposalViewer"
 export const dynamic = "force-dynamic"
 export const revalidate = 0
 
-async function getProposal(id: string) {
+async function getProposal(slug: string) {
     const supabase = createClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL || "",
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
+        process.env.NEXT_PUBLIC_SUPABASE_URL || "https://gebzftenhvwzvgizdzde.supabase.co",
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "dummy"
     )
 
-    const { data, error } = await supabase
-        .from("proposals")
-        .select("*")
-        .eq("id", id)
-        .single()
+    // Try finding by slug first, if that fails, try finding by ID if it's a UUID
+    let query = supabase.from("proposals").select("*").eq("slug", slug)
 
-    if (error || !data) return null
+    // Fallback search to find by ID if slug fails
+    const { data: slugData, error: slugError } = await query.single()
 
-    // Track view
+    let proposal = slugData
+    if (slugError || !slugData) {
+        const { data: idData, error: idError } = await supabase
+            .from("proposals")
+            .select("*")
+            .eq("id", slug)
+            .single()
+
+        if (idError || !idData) return null
+        proposal = idData
+    }
+
+    // Track view - using original ID
     await supabase.from("proposal_views").insert({
-        proposal_id: id,
+        proposal_id: proposal.id,
     })
 
     // Increment view count
     await supabase
         .from("proposals")
-        .update({ view_count: (data.view_count || 0) + 1 })
-        .eq("id", id)
+        .update({ view_count: (proposal.view_count || 0) + 1 })
+        .eq("id", proposal.id)
 
-    return data
+    return proposal
 }
 
 export default async function PublicProposalPage({
     params,
 }: {
-    params: Promise<{ id: string }>
+    params: Promise<{ slug: string }>
 }) {
-    const { id } = await params
-    const proposal = await getProposal(id)
+    const { slug } = await params
+    const proposal = await getProposal(slug)
 
     if (!proposal) {
         notFound()

@@ -8,16 +8,32 @@ import { useProposalStore } from "@/store/use-proposal-store"
 import AIWizard from "./wizard-steps/ai-wizard"
 import { supabase } from "@/lib/supabase/client"
 
+import { useRouter } from "next/navigation"
+
 export default function NovaPropostaPage() {
+    const router = useRouter()
     const [flowType, setFlowType] = useState<"select" | "manual" | "ai">("select")
     const [isSaving, setIsSaving] = useState(false)
     const [proposalId, setProposalId] = useState<string | null>(null)
+    const [proposalSlug, setProposalSlug] = useState<string | null>(null)
     const [showLinkModal, setShowLinkModal] = useState(false)
     const [copied, setCopied] = useState(false)
 
     const { data, updateData } = useProposalStore();
 
-    const proposalLink = proposalId ? `${typeof window !== "undefined" ? window.location.origin : ""}/p/${proposalId}` : ""
+    const generateSlug = (name: string) => {
+        const base = name.toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)+/g, "");
+        const shortHash = Math.random().toString(36).substring(2, 6);
+        return `${base}-${shortHash}`;
+    }
+
+    const proposalLink = proposalSlug
+        ? `${typeof window !== "undefined" ? window.location.origin : ""}/p/${proposalSlug}`
+        : (proposalId ? `${typeof window !== "undefined" ? window.location.origin : ""}/p/${proposalId}` : "")
 
     const handleCopyLink = () => {
         navigator.clipboard.writeText(proposalLink)
@@ -35,12 +51,15 @@ export default function NovaPropostaPage() {
                 return
             }
 
+            const slug = proposalSlug || generateSlug(data.cliente || "proposta");
+
             const payload = {
                 user_id: user.id,
                 client_name: data.cliente || "Novo Cliente",
                 project_type: data.tipo || "não definido",
                 status: "draft" as const,
                 total_value: data.itens?.reduce((sum: number, item: any) => sum + (item.preco || 0), 0) || 0,
+                slug: slug,
                 content: {
                     ...data,
                     builderState: json
@@ -66,6 +85,7 @@ export default function NovaPropostaPage() {
             if (response.error) throw response.error
 
             setProposalId(response.data.id)
+            setProposalSlug(response.data.slug)
             setShowLinkModal(true)
         } catch (error: any) {
             console.error("Erro ao salvar:", error)
@@ -177,19 +197,10 @@ export default function NovaPropostaPage() {
     // --- RENDER VISUAL EDITOR ---
     return (
         <div className="fixed inset-0 z-[100] bg-white">
-            <div className="absolute top-4 left-6 z-[110]">
-                <button
-                    onClick={() => setFlowType("select")}
-                    className="flex items-center gap-2 text-black/40 hover:text-black transition-colors"
-                >
-                    <ArrowLeft className="w-4 h-4" />
-                    <span className="text-xs font-bold uppercase tracking-widest">Sair</span>
-                </button>
-            </div>
-
             <MainEditor
                 initialData={data.builderState}
                 onSave={handleSaveEditor}
+                onBack={() => setFlowType("select")}
             />
 
             {/* Save Success Modal with Trackable Link */}
@@ -249,10 +260,10 @@ export default function NovaPropostaPage() {
                                 </div>
 
                                 <button
-                                    onClick={() => setShowLinkModal(false)}
+                                    onClick={() => router.push("/propostas")}
                                     className="mt-4 text-xs text-black/30 hover:text-black/60 font-bold uppercase tracking-widest transition-colors"
                                 >
-                                    Fechar e continuar editando
+                                    Ir para minhas propostas
                                 </button>
                             </div>
                         </motion.div>

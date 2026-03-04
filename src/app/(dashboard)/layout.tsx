@@ -93,7 +93,7 @@ export default function DashboardLayout({
                                     exit={{ opacity: 0, width: 0 }}
                                     className="font-sans font-bold text-xl tracking-tight text-black overflow-hidden whitespace-nowrap"
                                 >
-                                    rqClosed
+                                    rqClose
                                 </motion.span>
                             )}
                         </AnimatePresence>

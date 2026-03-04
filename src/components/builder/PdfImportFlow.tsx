@@ -4,9 +4,7 @@ import React, { useState, useCallback, useRef } from "react"
 import { useEditor } from "@craftjs/core"
 import { Upload, FileText, Loader2, CheckCircle2, AlertCircle, Sparkles, X } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
-import { PersonalizationModal } from "./PersonalizationModal"
-
-type ImportStatus = "idle" | "uploading" | "processing" | "personalize" | "success" | "error"
+type ImportStatus = "idle" | "uploading" | "processing" | "success" | "error"
 
 interface PdfImportFlowProps {
     onSuccess: () => void
@@ -45,7 +43,7 @@ export const PdfImportFlow = ({ onSuccess, onCancel }: PdfImportFlowProps) => {
     const [status, setStatus] = useState<ImportStatus>("idle")
     const [errorMessage, setErrorMessage] = useState("")
     const [fileName, setFileName] = useState("")
-    const [craftjsStateBuffer, setCraftjsStateBuffer] = useState<string>("")
+    const [stylePrompt, setStylePrompt] = useState("")
     const fileInputRef = useRef<HTMLInputElement>(null)
 
     const handleFileSelect = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -70,6 +68,9 @@ export const PdfImportFlow = ({ onSuccess, onCancel }: PdfImportFlowProps) => {
         try {
             const formData = new FormData()
             formData.append("pdf", file)
+            if (stylePrompt.trim()) {
+                formData.append("stylePrompt", stylePrompt.trim())
+            }
 
             setStatus("processing")
 
@@ -86,53 +87,27 @@ export const PdfImportFlow = ({ onSuccess, onCancel }: PdfImportFlowProps) => {
                 return
             }
 
-            // Store the state and move to personalization step
-            setCraftjsStateBuffer(data.craftjsState)
-            setStatus("personalize")
+            // Move straight to success and load the state
+            actions.deserialize(data.craftjsState)
+            setStatus("success")
+            setTimeout(() => onSuccess(), 1500)
 
         } catch (err: any) {
             setStatus("error")
             setErrorMessage(err.message || "Falha de conexão. Verifique sua internet.")
         }
-    }, [])
-
-    const handlePersonalizationApply = useCallback((personalizedState: string) => {
-        actions.deserialize(personalizedState)
-        setStatus("success")
-        setTimeout(() => onSuccess(), 1500)
-    }, [actions, onSuccess])
-
-    const handlePersonalizationSkip = useCallback((originalState: string) => {
-        actions.deserialize(originalState)
-        setStatus("success")
-        setTimeout(() => onSuccess(), 1500)
-    }, [actions, onSuccess])
+    }, [actions, onSuccess, stylePrompt])
 
     const handleRetry = () => {
         setStatus("idle")
         setErrorMessage("")
         setFileName("")
-        setCraftjsStateBuffer("")
         if (fileInputRef.current) {
             fileInputRef.current.value = ""
         }
     }
 
-    // Show Personalization Modal (Step 2)
-    if (status === "personalize") {
-        return (
-            <PersonalizationModal
-                isOpen={true}
-                craftjsState={craftjsStateBuffer}
-                onApply={handlePersonalizationApply}
-                onSkip={handlePersonalizationSkip}
-                onCancel={() => {
-                    // Go back to idle, discard the import
-                    handleRetry()
-                }}
-            />
-        )
-    }
+
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
@@ -171,9 +146,29 @@ export const PdfImportFlow = ({ onSuccess, onCancel }: PdfImportFlowProps) => {
                                 exit={{ opacity: 0 }}
                             >
                                 <p className="text-sm text-black/50 mb-6 leading-relaxed">
-                                    Suba o PDF da proposta que você já usa. A IA vai extrair título, escopo,
-                                    preços, cronograma e montar tudo automaticamente nos blocos do editor.
+                                    Suba o PDF da proposta que você já usa. Em seguida defina o tom e a identidade visual que nossa IA usará para remodelar sua proposta.
                                 </p>
+
+                                {/* NotebookLM Style Prompt Area */}
+                                <div className="mb-6 relative">
+                                    <label className="text-[10px] font-bold text-black/40 uppercase tracking-widest mb-2 block">
+                                        Style Prompt (Opcional)
+                                    </label>
+                                    <div className="relative">
+                                        <textarea
+                                            value={stylePrompt}
+                                            onChange={(e) => setStylePrompt(e.target.value)}
+                                            placeholder="Ex: Quero uma copy agressiva focada em ROI, e design escuro com vidro fosco (glassmorphism)..."
+                                            className="w-full h-24 bg-black/[0.02] border border-black/10 rounded-xl p-4 text-sm font-medium text-black focus:outline-none focus:border-[#FF4D00]/50 focus:ring-1 focus:ring-[#FF4D00]/50 transition-all resize-none"
+                                        />
+                                        <div className="absolute right-3 bottom-3 text-black/20">
+                                            <Sparkles className="w-4 h-4" />
+                                        </div>
+                                    </div>
+                                    <p className="text-[10px] text-black/30 mt-1.5 ml-1">
+                                        Deixe em branco para usarmos a formatação padrão baseada no seu PDF.
+                                    </p>
+                                </div>
 
                                 <label className="group cursor-pointer block">
                                     <input
@@ -245,8 +240,9 @@ export const PdfImportFlow = ({ onSuccess, onCancel }: PdfImportFlowProps) => {
                                             {status === "processing" && (
                                                 <div className="mt-6 max-w-xs mx-auto">
                                                     <div className="flex items-center gap-2 text-[10px] text-black/25 mb-1.5 justify-between">
-                                                        <span>Etapa 1: Extração fiel do PDF</span>
-                                                        <span>→ Etapa 2: Montagem dos blocos</span>
+                                                        <span>Extrator de Dados</span>
+                                                        <span className="text-[#FF4D00]/50">Copywriter Neural</span>
+                                                        <span>Diretor de Arte</span>
                                                     </div>
                                                     <div className="h-1 bg-black/5 rounded-full overflow-hidden">
                                                         <motion.div

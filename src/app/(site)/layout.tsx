@@ -42,7 +42,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
                             <Sparkles className="w-4 h-4 text-white" />
                         </div>
                         <span className="text-lg font-bold tracking-tight text-black">
-                            ArqClosed<span className="w-1 h-1 rounded-full bg-[#FF4D00] inline-block mb-2 ml-0.5" />
+                            ArqClose<span className="w-1 h-1 rounded-full bg-[#FF4D00] inline-block mb-2 ml-0.5" />
                         </span>
                     </Link>
 

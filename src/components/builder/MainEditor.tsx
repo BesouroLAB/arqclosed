@@ -22,7 +22,7 @@ import { DividerNode } from "./nodes/DividerNode"
 import { TestimonialNode } from "./nodes/TestimonialNode"
 import { RenderNode } from "./RenderNode"
 import { RuleEnforcer } from "./RuleEnforcer"
-import { Save, Loader2, Monitor, Smartphone, Undo2, Redo2, Trash2 } from "lucide-react"
+import { Save, Loader2, Monitor, Smartphone, Undo2, Redo2, Trash2, ArrowLeft } from "lucide-react"
 import { BUILDER_TEMPLATES } from "@/lib/builder-templates"
 import { TemplateModal, TemplateChoice } from "./TemplateModal"
 import { useProposalStore } from "@/store/use-proposal-store"
@@ -30,6 +30,7 @@ import { useProposalStore } from "@/store/use-proposal-store"
 interface MainEditorProps {
     initialData?: string
     onSave: (data: string) => Promise<void>
+    onBack?: () => void
 }
 
 // Helper component to access Craft.js query
@@ -139,7 +140,7 @@ const TemplateLoader = ({ jsonToLoad, onLoaded }: { jsonToLoad?: string, onLoade
     return null
 }
 
-export const MainEditor = ({ initialData, onSave }: MainEditorProps) => {
+export const MainEditor = ({ initialData, onSave, onBack }: MainEditorProps) => {
     const { data: proposalData, updateData } = useProposalStore()
     const [isSaving, setIsSaving] = useState(false)
     const [jsonToLoad, setJsonToLoad] = useState<string | undefined>(
@@ -200,6 +201,15 @@ export const MainEditor = ({ initialData, onSave }: MainEditorProps) => {
                 <header className="h-16 md:h-20 border-b border-black/[0.04] px-4 md:px-8 flex items-center justify-between bg-white/80 backdrop-blur-xl z-50">
                     <div className="flex items-center gap-4 md:gap-8 overflow-x-auto no-scrollbar">
                         <div className="flex items-center gap-2 md:gap-4 shrink-0">
+                            {onBack && (
+                                <button
+                                    onClick={onBack}
+                                    className="w-8 h-8 md:w-10 md:h-10 bg-black/5 hover:bg-black/10 rounded-xl flex items-center justify-center transition-colors text-black/40 hover:text-black mr-2"
+                                    title="Voltar / Sair"
+                                >
+                                    <ArrowLeft className="w-4 h-4" />
+                                </button>
+                            )}
                             <div className="w-8 h-8 md:w-10 md:h-10 bg-black rounded-xl flex items-center justify-center shadow-lg shadow-black/10 group cursor-pointer hover:bg-[#FF4D00] transition-colors">
                                 <span className="text-white font-black text-lg md:text-xl tracking-tighter">A</span>
                             </div>
@@ -264,14 +274,49 @@ export const MainEditor = ({ initialData, onSave }: MainEditorProps) => {
                         <Toolbox />
                     </aside>
 
-                    <main className="flex-1 overflow-y-auto bg-[#F9F9F9] relative group flex flex-col items-center min-w-0">
+                    <main className="flex-1 overflow-y-auto bg-[#F9F9F9] relative group flex flex-col items-center min-w-0 no-scrollbar">
                         <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:20px_20px]" />
 
-                        <div className={`relative z-10 p-4 md:p-12 min-h-full flex justify-center transition-all duration-500 ease-in-out w-full ${viewport === "mobile" ? "max-w-[480px]" : "max-w-[1200px]"}`}>
-                            <div className={`w-full ${viewport === "mobile" ? "shadow-[0_0_100px_rgba(0,0,0,0.1)] rounded-[40px] border-[8px] border-black/10" : ""}`}>
-                                <Frame>
-                                    <Element is={Container} canvas />
-                                </Frame>
+                        <div className={`relative z-10 p-4 md:p-12 min-h-full flex justify-center transition-all duration-500 ease-in-out w-full`}>
+                            <div className={`transition-all duration-500 ease-in-out w-full ${viewport === "mobile" ? "max-w-[440px]" : "max-w-[1280px]"}`}>
+                                {viewport === "mobile" ? (
+                                    <div className="relative mx-auto border-[12px] border-black rounded-[56px] shadow-[0_40px_100px_rgba(0,0,0,0.15)] h-[820px] bg-white overflow-hidden flex flex-col my-4">
+                                        {/* Dynamic Island */}
+                                        <div className="absolute top-0 left-0 right-0 h-10 flex items-center justify-center z-50 pointer-events-none">
+                                            <div className="w-32 h-7 bg-black rounded-b-3xl" />
+                                        </div>
+                                        <div className="flex-1 overflow-y-auto no-scrollbar pt-10">
+                                            <Frame>
+                                                <Element is={Container} canvas />
+                                            </Frame>
+                                        </div>
+                                        {/* Home Indicator */}
+                                        <div className="h-6 flex items-center justify-center bg-white shrink-0 border-t border-black/[0.02]">
+                                            <div className="w-32 h-1.5 bg-black/[0.08] rounded-full" />
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="bg-white border border-black/[0.08] rounded-2xl shadow-2xl overflow-hidden flex flex-col h-fit min-h-[800px] mb-20">
+                                        {/* Browser Header */}
+                                        <div className="h-11 bg-[#F5F5F5] border-b border-black/[0.05] flex items-center px-4 gap-3 shrink-0">
+                                            <div className="flex gap-1.5">
+                                                <div className="w-3 h-3 rounded-full bg-[#FF5F57] shadow-inner" />
+                                                <div className="w-3 h-3 rounded-full bg-[#FFBD2E] shadow-inner" />
+                                                <div className="w-3 h-3 rounded-full bg-[#28C840] shadow-inner" />
+                                            </div>
+                                            <div className="ml-4 flex-1 max-w-[400px] h-7 bg-white rounded-lg border border-black/[0.04] flex items-center px-3 gap-2">
+                                                <div className="w-2 h-2 rounded-full bg-black/5" />
+                                                <div className="h-2 w-32 bg-black/5 rounded-full" />
+                                            </div>
+                                        </div>
+
+                                        <div className="flex-1 bg-white">
+                                            <Frame>
+                                                <Element is={Container} canvas />
+                                            </Frame>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </main>
