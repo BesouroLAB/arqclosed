@@ -66,10 +66,16 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
                     </div>
 
                     {/* CTA + Mobile toggle */}
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-6">
                         <Link
                             href="/login"
-                            className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 bg-black text-white rounded-full text-xs font-bold tracking-wide hover:bg-[#FF4D00] transition-colors shadow-lg shadow-black/10"
+                            className="text-sm font-bold tracking-tight text-black/50 hover:text-black transition-colors hidden sm:block"
+                        >
+                            Entrar
+                        </Link>
+                        <Link
+                            href="/login"
+                            className="hidden sm:inline-flex items-center gap-2 px-6 py-2.5 bg-black text-white rounded-full text-xs font-bold tracking-wide hover:bg-[#FF4D00] transition-all hover:scale-105 active:scale-95 shadow-lg shadow-black/10"
                         >
                             Teste Grátis 30 Dias
                             <ArrowRight className="w-3.5 h-3.5" />

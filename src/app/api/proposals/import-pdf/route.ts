@@ -182,8 +182,16 @@ export async function POST(req: Request) {
         if (!extractionResponse.ok) {
             const errBody = await extractionResponse.text();
             console.error("Gemini API error (Stage 1 - Extraction):", errBody);
+
+            if (errBody.includes("SERVICE_DISABLED")) {
+                return NextResponse.json(
+                    { error: 'A API do Google Gemini está desativada no seu projeto. Ative a "Generative Language API" no Google Cloud Console: https://console.developers.google.com/apis/api/generativelanguage.googleapis.com' },
+                    { status: 502 }
+                );
+            }
+
             return NextResponse.json(
-                { error: 'Falha ao ler o PDF com a IA. Tente novamente.' },
+                { error: 'Falha ao ler o PDF com a IA. Verifique sua chave API ou tente novamente.' },
                 { status: 502 }
             );
         }
